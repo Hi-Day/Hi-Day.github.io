@@ -1,0 +1,36 @@
+name: Deploy Belajar Hanzi
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "belajar-hanzi.zip"
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          test -f belajar-hanzi.zip
+          mkdir -p /tmp/hanzi
+          unzip -o belajar-hanzi.zip -d /tmp/hanzi
+          test -f /tmp/hanzi/belajar-hanzi/index.html
+          mkdir -p belajar-hanzi
+          cp -a /tmp/hanzi/belajar-hanzi/. belajar-hanzi/
+          rm belajar-hanzi.zip
+
+      - name: Commit deployed files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add belajar-hanzi/ belajar-hanzi.zip
+          git add -u belajar-hanzi.zip
+          git commit -m "Deploy Belajar Hanzi from uploaded archive" || echo "No changes to commit"
+          git push
